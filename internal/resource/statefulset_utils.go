@@ -2,13 +2,14 @@ package resource
 
 import (
 	"fmt"
+	"strings"
+
 	. "git.jetbrains.team/tch/teamcity-operator/api/v1beta1"
 	v1 "k8s.io/api/apps/v1"
 	v12 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/utils/pointer"
-	"strings"
 )
 
 const (
@@ -193,6 +194,7 @@ func ConfigureStatefulSet(instance *TeamCity, node Node, current *v1.StatefulSet
 	current.Spec.Template.Spec.InitContainers = node.Spec.InitContainers
 	current.Spec.Template.Spec.NodeSelector = node.Spec.NodeSelector
 	current.Spec.Template.Spec.Affinity = &node.Spec.Affinity
+	current.Spec.Template.Spec.Tolerations = node.Spec.Tolerations
 	current.Spec.Template.Spec.SecurityContext = &node.Spec.PodSecurityContext
 	current.Spec.Template.Spec.ServiceAccountName = instance.Spec.ServiceAccount.Name
 	current.Spec.Template.Spec.DeprecatedServiceAccount = ""

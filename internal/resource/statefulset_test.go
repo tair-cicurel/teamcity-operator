@@ -2,6 +2,9 @@ package resource
 
 import (
 	"fmt"
+	"reflect"
+	"strings"
+
 	. "git.jetbrains.team/tch/teamcity-operator/api/v1beta1"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -10,8 +13,6 @@ import (
 	v1 "k8s.io/api/apps/v1"
 	v12 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"reflect"
-	"strings"
 )
 
 var _ = Describe("StatefulSet", func() {
@@ -305,6 +306,33 @@ var _ = Describe("StatefulSet", func() {
 			Expect(len(nodeSelectorTerms[0].MatchExpressions[0].Values)).To(Equal(1))
 			Expect(nodeSelectorTerms[0].MatchExpressions[0].Values[0]).To(Equal("some-value"))
 
+		})
+	})
+
+	Context("TeamCity with tolerations", func() {
+		BeforeEach(func() {
+			BeforeEachBuild(func(teamcity *TeamCity) {
+				teamcity.Spec.MainNode.Spec.Tolerations = getTolerations()
+			})
+		})
+		It("sets tolerations correctly", func() {
+			obj, err := DefaultStatefulSetBuilder.BuildObjectList()
+			Expect(err).NotTo(HaveOccurred())
+			stsObject := obj[0]
+			err = DefaultStatefulSetBuilder.Update(stsObject)
+			Expect(err).NotTo(HaveOccurred())
+			statefulSet := stsObject.(*v1.StatefulSet)
+			tolerations := statefulSet.Spec.Template.Spec.Tolerations
+			Expect(tolerations).To(Equal(getTolerations()))
+			Expect(len(tolerations)).To(Equal(2))
+			Expect(tolerations[0].Key).To(Equal("key1"))
+			Expect(tolerations[0].Operator).To(Equal(v12.TolerationOpEqual))
+			Expect(tolerations[0].Value).To(Equal("value1"))
+			Expect(tolerations[0].Effect).To(Equal(v12.TaintEffectNoSchedule))
+			Expect(tolerations[1].Key).To(Equal("key2"))
+			Expect(tolerations[1].Operator).To(Equal(v12.TolerationOpExists))
+			Expect(tolerations[1].Effect).To(Equal(v12.TaintEffectNoExecute))
+			Expect(*tolerations[1].TolerationSeconds).To(Equal(int64(300)))
 		})
 	})
 

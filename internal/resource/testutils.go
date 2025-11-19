@@ -175,6 +175,23 @@ func getAffinity() corev1.Affinity {
 	}
 }
 
+func getTolerations() []corev1.Toleration {
+	return []corev1.Toleration{
+		{
+			Key:      "key1",
+			Operator: corev1.TolerationOpEqual,
+			Value:    "value1",
+			Effect:   corev1.TaintEffectNoSchedule,
+		},
+		{
+			Key:               "key2",
+			Operator:          corev1.TolerationOpExists,
+			Effect:            corev1.TaintEffectNoExecute,
+			TolerationSeconds: pointer.Int64(300),
+		},
+	}
+}
+
 func getInitContainers() []corev1.Container {
 	return []corev1.Container{
 		{

@@ -76,6 +76,8 @@ type NodeSpec struct {
 
 	Affinity v1.Affinity `json:"affinity,omitempty"`
 
+	Tolerations []v1.Toleration `json:"tolerations,omitempty"`
+
 	Responsibilities []string `json:"responsibilities,omitempty"`
 }
 
